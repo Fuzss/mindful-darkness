@@ -10,12 +10,12 @@ import fuzs.mindfuldarkness.common.config.ClientConfig;
 import fuzs.puzzleslib.common.api.util.v1.CommonHelper;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -115,12 +115,12 @@ public class PixelConfigScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
-        super.extractRenderState(guiGraphics, mouseX, mouseY, partialTick);
-        this.extractLabels(guiGraphics, mouseX, mouseY);
+    public void extractRenderState(GuiGraphicsExtractor guiGraphics) {
+        super.extractRenderState(guiGraphics);
+        this.extractLabels(guiGraphics);
     }
 
-    private void extractLabels(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) {
+    private void extractLabels(GuiGraphicsExtractor guiGraphics) {
         centeredText(guiGraphics, this.font, ALGORITHM_COMPONENT, this.width / 2, this.topPos + 19, 0xFF404040, false);
         centeredText(guiGraphics,
                 this.font,
@@ -148,9 +148,9 @@ public class PixelConfigScreen extends Screen {
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
+    public void extractBackground(GuiGraphicsExtractor guiGraphics) {
         this.extractTransparentBackground(guiGraphics);
-        guiGraphics.blit(RenderPipelines.GUI_TEXTURED,
+        guiGraphics.blit(GuiPipeline.TEXTURED,
                 TEXTURE_LOCATION,
                 this.leftPos,
                 this.topPos,

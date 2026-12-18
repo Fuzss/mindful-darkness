@@ -6,6 +6,7 @@ import fuzs.mindfuldarkness.common.config.ClientConfig;
 import fuzs.puzzleslib.common.api.event.v1.core.EventResultHolder;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.ImageButton;
@@ -15,7 +16,6 @@ import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 import net.minecraft.client.gui.screens.recipebook.RecipeUpdateListener;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentUtils;
@@ -103,14 +103,14 @@ public class DaytimeSwitcherHandler {
         return EventResultHolder.pass();
     }
 
-    public static void onAfterBackground(AbstractContainerScreen<?> screen, GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
+    public static void onAfterBackground(AbstractContainerScreen<?> screen, GuiGraphicsExtractor guiGraphics) {
         if (supportsDaytimeSwitcher(screen)) {
             extractThemeBackground(guiGraphics, screen.leftPos, screen.topPos, screen.imageWidth);
         }
     }
 
     public static void extractThemeBackground(GuiGraphicsExtractor guiGraphics, int leftPos, int topPos, int imageWidth) {
-        guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED,
+        guiGraphics.blitSprite(GuiPipeline.TEXTURED,
                 HEADER_BACKGROUND_SPRITE,
                 leftPos + imageWidth - 3 - 101,
                 topPos - 24,

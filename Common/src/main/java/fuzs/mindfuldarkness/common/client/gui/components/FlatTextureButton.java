@@ -6,9 +6,9 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.WidgetSprites;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentUtils;
 import net.minecraft.network.chat.Style;
@@ -26,7 +26,7 @@ public class FlatTextureButton extends Button {
 
     @Override
     public Component getMessage() {
-        return this.active && this.isHoveredOrFocused() ? this.message : this.inactiveMessage;
+        return this.active && this.isHighlighted() ? this.message : this.inactiveMessage;
     }
 
     @Override
@@ -36,9 +36,9 @@ public class FlatTextureButton extends Button {
     }
 
     @Override
-    public void extractContents(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float tickDelta) {
-        guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED,
-                BUTTON_SPRITES.get(this.active, this.isHoveredOrFocused()),
+    public void extractContents(GuiGraphicsExtractor guiGraphics) {
+        guiGraphics.blitSprite(GuiPipeline.TEXTURED,
+                BUTTON_SPRITES.get(this.active, this.isHighlighted()),
                 this.getX(),
                 this.getY(),
                 this.getWidth(),

@@ -1,7 +1,5 @@
 package fuzs.mindfuldarkness.common.client.util;
 
-import net.minecraft.util.Mth;
-
 import static fuzs.mindfuldarkness.common.client.util.CompactConversionsUtil.*;
 import static fuzs.mindfuldarkness.common.client.util.HSPConversionUtil.HSPtoRGB;
 import static fuzs.mindfuldarkness.common.client.util.HSPConversionUtil.RGBtoHSP;
@@ -56,7 +54,7 @@ public class RGBBrightnessUtil {
     }
 
     public static int packRGBColor(int red, int green, int blue) {
-        return Mth.clamp(red, 0, 255) << 16 | Mth.clamp(green, 0, 255) << 8 | Mth.clamp(blue, 0, 255);
+        return Math.clamp(red, 0, 255) << 16 | Math.clamp(green, 0, 255) << 8 | Math.clamp(blue, 0, 255);
     }
 
     public static int multiplyColorComponentsBy(int packedColor, double multiplier, boolean onlyGrayscale) {
@@ -124,7 +122,7 @@ public class RGBBrightnessUtil {
     }
 
     public static int darkenColor(int packedColor, double darkenBy) {
-        darkenBy = Mth.clamp(darkenBy, 0.0, 1.0);
+        darkenBy = Math.clamp(darkenBy, 0.0, 1.0);
         int red = packedColor >> 16 & 255;
         int green = packedColor >> 8 & 255;
         int blue = packedColor & 255;

@@ -3,11 +3,11 @@ package fuzs.mindfuldarkness.common.client.gui.components;
 import com.mojang.blaze3d.platform.cursor.CursorTypes;
 import fuzs.mindfuldarkness.common.MindfulDarkness;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.AbstractSliderButton;
 import net.minecraft.client.gui.components.WidgetSprites;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -35,16 +35,16 @@ public abstract class FlatTextureSliderButton extends AbstractSliderButton {
     }
 
     @Override
-    public void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
-        guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED,
+    public void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
+        guiGraphics.blitSprite(GuiPipeline.TEXTURED,
                 SLIDER_BACKGROUND_SPRITE,
                 this.getX() + 2,
                 this.getY() + 2,
                 this.width - 4,
                 this.height - 4,
                 ARGB.white(this.alpha));
-        guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED,
-                SLIDER_HANDLE_SPRITES.get(this.active, this.isHoveredOrFocused()),
+        guiGraphics.blitSprite(GuiPipeline.TEXTURED,
+                SLIDER_HANDLE_SPRITES.get(this.active, this.isHighlighted()),
                 this.getX() + (int) (this.value * (double) (this.width - 18)),
                 this.getY(),
                 18,
