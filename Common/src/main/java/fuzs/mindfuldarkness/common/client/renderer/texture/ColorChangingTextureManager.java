@@ -18,12 +18,30 @@ import org.jspecify.annotations.Nullable;
 
 import java.util.*;
 
+/**
+ * Caches light and dark CPU images for matched textures and patches the active variant into the existing GPU texture.
+ * Standalone textures are updated straight through their {@link TextureResources} handle, while atlas sprites reuse
+ * vanilla's sprite upload and animation paths so the atlas does not need to be stitched again.
+ */
 public class ColorChangingTextureManager implements ResourceManagerReloadListener {
     public static final ColorChangingTextureManager INSTANCE = new ColorChangingTextureManager();
 
+    /**
+     * Standalone textures are keyed by resource location.
+     */
     private final Map<Identifier, StandaloneVariant> standaloneVariants = new HashMap<>();
+    /**
+     * Atlas sprites are keyed by their stitched SpriteContents instance.
+     */
     private final Map<SpriteContents, SpriteVariant> spriteVariants = new HashMap<>();
+    /**
+     * Set when dark variants were rebuilt in place, so {@link #applyThemeNow()} must upload them even though byMipLevel
+     * is current.
+     */
     private boolean updatePending;
+    /**
+     * Re-entry guard for vanilla {@link SpriteContents#increaseMipLevel} generating the dark mip chain below.
+     */
     private boolean generatingDarkMipLevels;
 
     private ColorChangingTextureManager() {
@@ -32,6 +50,7 @@ public class ColorChangingTextureManager implements ResourceManagerReloadListene
 
     @Override
     public void onResourceManagerReload(ResourceManager resourceManager) {
+        // Registered after vanilla's atlas listener, so reloaded atlases are already uploaded here.
         this.applyTheme();
     }
 
@@ -51,6 +70,7 @@ public class ColorChangingTextureManager implements ResourceManagerReloadListene
         }
 
         boolean darkTheme = MindfulDarkness.CONFIG.get(ClientConfig.class).darkTheme.get();
+        // Vanilla closes this content after uploading it, so hand it a disposable copy.
         NativeImage upload = ColorChangingResourceHandler.copyImage(darkTheme ? dark : light);
         return new TextureContents(upload, content.metadata());
     }
@@ -77,6 +97,7 @@ public class ColorChangingTextureManager implements ResourceManagerReloadListene
 
     public synchronized void onSpriteMipLevelsBuilt(SpriteContents contents, int mipLevel) {
         if (this.generatingDarkMipLevels) {
+            // Nested call made by generateDarkMipLevels(); the outer call captures the result.
             return;
         }
 
@@ -90,6 +111,7 @@ public class ColorChangingTextureManager implements ResourceManagerReloadListene
     }
 
     private void generateDarkMipLevels(SpriteContents contents, SpriteVariant variant, int mipLevel, NativeImage[] darkSource) {
+        // Temporarily swap byMipLevel so vanilla generates the dark chain using the sprite's original mipmap settings.
         this.generatingDarkMipLevels = true;
         contents.byMipLevel = darkSource;
         try {
@@ -109,6 +131,7 @@ public class ColorChangingTextureManager implements ResourceManagerReloadListene
             return;
         }
 
+        // Vanilla closes whichever chain is active, so release the other cached one.
         NativeImage[] activeMipLevels = contents.byMipLevel;
         if (activeMipLevels != variant.darkMipLevels) {
             closeImages(variant.darkMipLevels);
@@ -135,6 +158,7 @@ public class ColorChangingTextureManager implements ResourceManagerReloadListene
     private synchronized void refreshDarkVariantsNow() {
         double textureDarkness = MindfulDarkness.CONFIG.get(ClientConfig.class).textureDarkness.get();
         DarkeningAlgorithm darkeningAlgorithm = MindfulDarkness.CONFIG.get(ClientConfig.class).darkeningAlgorithm.get();
+        // Share one pixel-to-darkened-colour cache across every texture in this refresh.
         Int2IntMap colorCache = new Int2IntOpenHashMap();
 
         for (StandaloneVariant variant : this.standaloneVariants.values()) {
@@ -155,6 +179,7 @@ public class ColorChangingTextureManager implements ResourceManagerReloadListene
                     darkeningAlgorithm,
                     colorCache);
             NativeImage[] oldDarkMipLevels = variant.darkMipLevels;
+            // If dark mips were active, keep byMipLevel on the replacement chain before closing the old images.
             boolean darkWasActive = contents.byMipLevel == oldDarkMipLevels;
             if (variant.lightMipLevels != null) {
                 this.generateDarkMipLevels(contents,
@@ -190,6 +215,7 @@ public class ColorChangingTextureManager implements ResourceManagerReloadListene
         boolean updatePending = this.updatePending;
         this.updatePending = false;
 
+        // Point each matched sprite at the target mip chain; only changed sprites need to be patched into their atlas.
         for (Map.Entry<SpriteContents, SpriteVariant> entry : this.spriteVariants.entrySet()) {
             SpriteContents contents = entry.getKey();
             SpriteVariant variant = entry.getValue();
@@ -210,6 +236,7 @@ public class ColorChangingTextureManager implements ResourceManagerReloadListene
             });
         }
 
+        // Overwrite standalone 2D GPU textures in place so existing handles and extracted render states stay valid.
         for (StandaloneVariant variant : this.standaloneVariants.values()) {
             NativeImage image = darkTheme ? variant.dark : variant.light;
             TextureResources liveTexture = variant.liveTexture;
@@ -252,6 +279,7 @@ public class ColorChangingTextureManager implements ResourceManagerReloadListene
         try {
             atlasTexture = atlas.getTexture().texture();
         } catch (IllegalStateException exception) {
+            // The atlas has not been initialized yet during an early resource reload.
             return;
         }
 
@@ -296,9 +324,11 @@ public class ColorChangingTextureManager implements ResourceManagerReloadListene
         }
     }
 
+    // Cached CPU variants plus the GPU handle of the most recent vanilla upload.
     private static class StandaloneVariant {
         private final NativeImage light;
         private NativeImage dark;
+        // A released handle is skipped via isClosed() until the next upload replaces it here.
         private @Nullable TextureResources liveTexture;
 
         private StandaloneVariant(NativeImage light, NativeImage dark) {

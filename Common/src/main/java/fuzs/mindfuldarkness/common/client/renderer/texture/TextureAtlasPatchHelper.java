@@ -24,6 +24,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 
+/**
+ * Redraws individual sprite regions inside an existing texture atlas without re-stitching it.
+ */
 public final class TextureAtlasPatchHelper {
 
     private TextureAtlasPatchHelper() {
@@ -31,6 +34,8 @@ public final class TextureAtlasPatchHelper {
     }
 
     /**
+     * Uploads the changed sprites into scratch textures and draws them over their regions in the live atlas.
+     *
      * @see TextureAtlas#uploadInitialContents()
      */
     public static void patchStaticSprites(TextureAtlas atlas, GpuTexture atlasTexture, List<TextureAtlasSprite> sprites) {
@@ -100,6 +105,8 @@ public final class TextureAtlasPatchHelper {
     }
 
     /**
+     * Rebuilds the matched animation states from the active mip chain, then lets vanilla redraw them immediately.
+     *
      * @see TextureAtlas#upload(SpriteLoader.Preparations)
      * @see TextureAtlas#uploadAnimationFrames()
      */
