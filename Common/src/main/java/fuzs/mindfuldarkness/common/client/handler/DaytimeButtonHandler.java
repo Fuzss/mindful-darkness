@@ -2,11 +2,14 @@ package fuzs.mindfuldarkness.common.client.handler;
 
 import fuzs.mindfuldarkness.common.MindfulDarkness;
 import fuzs.mindfuldarkness.common.config.ClientConfig;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.*;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.util.ARGB;
 
 import java.util.*;
 
@@ -52,12 +55,7 @@ public class DaytimeButtonHandler {
             return;
         }
 
-        int posX = rightmost.getX() + rightmost.getWidth() + spacing;
-        int posY = rightmost.getY();
-        ImageButton imageButton = new ImageButton(posX, posY, 20, 20, DAYTIME_BUTTON_SPRITES, (Button button) -> {
-            DaytimeSwitcherHandler.toggleSwitch();
-            updateDaytimeButton((ImageButton) button);
-        }, CommonComponents.EMPTY);
+        ImageButton imageButton = getImageButton(rightmost, spacing);
         screen.addRenderableWidget(imageButton);
         updateDaytimeButton(imageButton);
 
@@ -66,6 +64,27 @@ public class DaytimeButtonHandler {
         for (AbstractWidget widget : iconButtons) {
             widget.setX(widget.getX() - moveX);
         }
+    }
+
+    private static ImageButton getImageButton(AbstractWidget rightmost, int spacing) {
+        int posX = rightmost.getX() + rightmost.getWidth() + spacing;
+        int posY = rightmost.getY();
+        return new ImageButton(posX, posY, 20, 20, DAYTIME_BUTTON_SPRITES, (Button button) -> {
+            DaytimeSwitcherHandler.toggleSwitch();
+            updateDaytimeButton((ImageButton) button);
+        }, CommonComponents.EMPTY) {
+            @Override
+            public void extractContents(GuiGraphicsExtractor graphics) {
+                // Make this button respect its alpha value for rendering on the title screen.
+                graphics.blitSprite(GuiPipeline.TEXTURED,
+                        this.sprites.get(this.isActive(), this.isHighlighted()),
+                        this.getX(),
+                        this.getY(),
+                        this.getWidth(),
+                        this.getHeight(),
+                        ARGB.white(this.alpha));
+            }
+        };
     }
 
     private static List<AbstractWidget> getIconButtonsInRow(List<? extends GuiEventListener> widgets, int minIconButtons) {
@@ -90,7 +109,8 @@ public class DaytimeButtonHandler {
 
         List<AbstractWidget> row = new ArrayList<>();
         for (GuiEventListener widget : widgets) {
-            if (widget instanceof AbstractWidget abstractWidget && abstractWidget.getY() == targetY && abstractWidget.getWidth() == Button.DEFAULT_HEIGHT) {
+            if (widget instanceof AbstractWidget abstractWidget && abstractWidget.getY() == targetY
+                    && abstractWidget.getWidth() == Button.DEFAULT_HEIGHT) {
                 row.add(abstractWidget);
             }
         }
