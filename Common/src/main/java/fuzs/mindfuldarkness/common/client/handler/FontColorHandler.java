@@ -1,8 +1,8 @@
 package fuzs.mindfuldarkness.common.client.handler;
 
 import fuzs.mindfuldarkness.common.MindfulDarkness;
-import fuzs.mindfuldarkness.common.client.util.HSPConversionUtil;
-import fuzs.mindfuldarkness.common.client.util.RGBBrightnessUtil;
+import fuzs.mindfuldarkness.common.client.color.HSPConversionUtil;
+import fuzs.mindfuldarkness.common.client.color.RGBBrightnessUtil;
 import fuzs.mindfuldarkness.common.config.ClientConfig;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;

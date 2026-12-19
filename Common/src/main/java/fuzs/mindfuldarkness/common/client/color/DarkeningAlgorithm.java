@@ -1,4 +1,4 @@
-package fuzs.mindfuldarkness.common.client.util;
+package fuzs.mindfuldarkness.common.client.color;
 
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.StringRepresentable;

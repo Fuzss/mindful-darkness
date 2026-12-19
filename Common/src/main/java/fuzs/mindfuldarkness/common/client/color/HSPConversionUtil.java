@@ -1,4 +1,4 @@
-package fuzs.mindfuldarkness.common.client.util;
+package fuzs.mindfuldarkness.common.client.color;
 
 /**
  * Adapted from <a href="http://alienryderflex.com/hsp.html">HSP Color Model — Alternative to HSV (HSB) and HSL</a>.

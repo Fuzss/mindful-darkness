@@ -3,7 +3,7 @@ package fuzs.mindfuldarkness.common.data.client;
 import fuzs.mindfuldarkness.common.client.gui.screens.PixelConfigScreen;
 import fuzs.mindfuldarkness.common.client.handler.DaytimeButtonHandler;
 import fuzs.mindfuldarkness.common.client.handler.DaytimeSwitcherHandler;
-import fuzs.mindfuldarkness.common.client.util.DarkeningAlgorithm;
+import fuzs.mindfuldarkness.common.client.color.DarkeningAlgorithm;
 import fuzs.puzzleslib.common.api.client.data.v3.language.AbstractLanguageProvider;
 import fuzs.puzzleslib.common.api.data.v3.core.DataProviderContext;
 

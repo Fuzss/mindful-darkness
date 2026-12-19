@@ -1,9 +1,12 @@
 package fuzs.mindfuldarkness.common.client;
 
+import fuzs.mindfuldarkness.common.MindfulDarkness;
+import fuzs.mindfuldarkness.common.client.renderer.texture.ColorChangingTextureManager;
 import fuzs.mindfuldarkness.common.client.handler.DaytimeButtonHandler;
 import fuzs.mindfuldarkness.common.client.handler.DaytimeSwitcherHandler;
 import fuzs.mindfuldarkness.common.client.handler.FontColorHandler;
 import fuzs.puzzleslib.common.api.client.core.v1.ClientModConstructor;
+import fuzs.puzzleslib.common.api.client.core.v1.context.ResourcePackReloadListenersContext;
 import fuzs.puzzleslib.common.api.client.event.v1.ClientTickEvents;
 import fuzs.puzzleslib.common.api.client.event.v1.gui.ScreenEvents;
 import fuzs.puzzleslib.common.api.client.event.v1.gui.ScreenMouseEvents;
@@ -17,6 +20,13 @@ public class MindfulDarknessClient implements ClientModConstructor {
     @Override
     public void onConstructMod() {
         registerEventHandlers();
+    }
+
+    @Override
+    public void onAddResourcePackReloadListeners(ResourcePackReloadListenersContext context) {
+        context.registerReloadListener(ResourcePackReloadListenersContext.ATLASES,
+                MindfulDarkness.id("texture_darkening"),
+                ColorChangingTextureManager.INSTANCE);
     }
 
     private static void registerEventHandlers() {

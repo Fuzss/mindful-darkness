@@ -2,13 +2,13 @@ package fuzs.mindfuldarkness.common.config;
 
 import com.google.common.collect.ImmutableSet;
 import fuzs.mindfuldarkness.common.MindfulDarkness;
+import fuzs.mindfuldarkness.common.client.renderer.texture.ColorChangingTextureManager;
 import fuzs.mindfuldarkness.common.client.packs.resources.ColorChangingResourceHandler;
-import fuzs.mindfuldarkness.common.client.util.DarkeningAlgorithm;
+import fuzs.mindfuldarkness.common.client.color.DarkeningAlgorithm;
 import fuzs.puzzleslib.common.api.config.v3.Config;
 import fuzs.puzzleslib.common.api.config.v3.ConfigCore;
 import fuzs.puzzleslib.common.api.config.v3.ValueCallback;
 import fuzs.puzzleslib.common.api.config.v3.serialization.ConfigDataSet;
-import net.minecraft.client.Minecraft;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.inventory.MenuType;
 import net.neoforged.neoforge.common.ModConfigSpec;
@@ -120,16 +120,24 @@ public class ClientConfig implements ConfigCore {
         this.menuBlacklist = ConfigDataSet.from(Registries.MENU, this.menuBlacklistRaw);
         this.fontColorBlacklist = ImmutableSet.copyOf(this.fontColorBlacklistRaw);
         ColorChangingResourceHandler.INSTANCE.clear();
-        if (!Objects.equals(this.darkTheme.get(), this.lastDarkTheme) || !Objects.equals(this.textureDarkness.get(),
-                this.lastTextureDarkness) || !Objects.equals(this.darkeningAlgorithm.get(),
-                this.lastDarkeningAlgorithm)) {
-            // only reload when the dark theme is already enabled or was just enabled
-            if (this.lastDarkTheme != null && (this.darkTheme.get() || this.lastDarkTheme)) {
-                Minecraft.getInstance().reloadResourcePacks();
-            }
+        boolean refreshDarkVariants;
+        boolean applyTheme;
+        synchronized (this) {
+            boolean themeChanged = !Objects.equals(this.darkTheme.get(), this.lastDarkTheme);
+            boolean settingsChanged = !Objects.equals(this.textureDarkness.get(), this.lastTextureDarkness)
+                    || !Objects.equals(this.darkeningAlgorithm.get(), this.lastDarkeningAlgorithm);
+            refreshDarkVariants = this.lastDarkTheme != null && settingsChanged;
+            applyTheme = this.lastDarkTheme != null
+                    && (themeChanged || settingsChanged && this.darkTheme.get());
             this.lastDarkTheme = this.darkTheme.get();
             this.lastTextureDarkness = this.textureDarkness.get();
             this.lastDarkeningAlgorithm = this.darkeningAlgorithm.get();
+        }
+        if (refreshDarkVariants) {
+            ColorChangingTextureManager.INSTANCE.refreshDarkVariants();
+        }
+        if (applyTheme) {
+            ColorChangingTextureManager.INSTANCE.applyTheme();
         }
     }
 }

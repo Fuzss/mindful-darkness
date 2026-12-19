@@ -1,8 +1,8 @@
-package fuzs.mindfuldarkness.common.client.util;
+package fuzs.mindfuldarkness.common.client.color;
 
-import static fuzs.mindfuldarkness.common.client.util.CompactConversionsUtil.*;
-import static fuzs.mindfuldarkness.common.client.util.HSPConversionUtil.HSPtoRGB;
-import static fuzs.mindfuldarkness.common.client.util.HSPConversionUtil.RGBtoHSP;
+import static fuzs.mindfuldarkness.common.client.color.CompactConversionsUtil.*;
+import static fuzs.mindfuldarkness.common.client.color.HSPConversionUtil.HSPtoRGB;
+import static fuzs.mindfuldarkness.common.client.color.HSPConversionUtil.RGBtoHSP;
 
 /**
  * Adapted from <a href="https://stackoverflow.com/questions/141855/programmatically-lighten-a-color">Programmatically Lighten a Color</a>.

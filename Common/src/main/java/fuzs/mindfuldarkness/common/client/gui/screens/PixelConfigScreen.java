@@ -3,9 +3,9 @@ package fuzs.mindfuldarkness.common.client.gui.screens;
 import fuzs.mindfuldarkness.common.MindfulDarkness;
 import fuzs.mindfuldarkness.common.client.gui.components.FlatTextureButton;
 import fuzs.mindfuldarkness.common.client.gui.components.FlatTextureSliderButton;
-import fuzs.mindfuldarkness.common.client.handler.ColorChangedAssetsManager;
+import fuzs.mindfuldarkness.common.client.renderer.texture.ColorChangingTextureManager;
 import fuzs.mindfuldarkness.common.client.handler.DaytimeSwitcherHandler;
-import fuzs.mindfuldarkness.common.client.util.DarkeningAlgorithm;
+import fuzs.mindfuldarkness.common.client.color.DarkeningAlgorithm;
 import fuzs.mindfuldarkness.common.config.ClientConfig;
 import fuzs.puzzleslib.common.api.util.v1.CommonHelper;
 import net.minecraft.client.gui.Font;
@@ -34,7 +34,8 @@ public class PixelConfigScreen extends Screen {
     protected int imageHeight = 166;
     protected int leftPos;
     protected int topPos;
-    private boolean markedDirty;
+    private boolean valueUpdatePending;
+    private boolean textureUpdatePending;
 
     public PixelConfigScreen(Screen lastScreen) {
         super(CommonComponents.EMPTY);
@@ -64,10 +65,8 @@ public class PixelConfigScreen extends Screen {
                                     % length + length) % length];
                     clientConfig.darkeningAlgorithm.set(darkeningAlgorithm);
                     button.setMessage(darkeningAlgorithm.getComponent());
-                    if (MindfulDarkness.CONFIG.get(ClientConfig.class).darkTheme.get()) {
-                        ColorChangedAssetsManager.INSTANCE.reset();
-                        this.markedDirty = true;
-                    }
+                    this.valueUpdatePending = true;
+                    this.textureUpdatePending = true;
                 }));
         this.addRenderableWidget(new FlatTextureSliderButton(this.leftPos + 13,
                         this.topPos + 81,
@@ -84,10 +83,8 @@ public class PixelConfigScreen extends Screen {
                     @Override
                     protected void applyValue() {
                         clientConfig.textureDarkness.set(this.value);
-                        if (MindfulDarkness.CONFIG.get(ClientConfig.class).darkTheme.get()) {
-                            ColorChangedAssetsManager.INSTANCE.reset();
-                            PixelConfigScreen.this.markedDirty = true;
-                        }
+                        PixelConfigScreen.this.valueUpdatePending = true;
+                        PixelConfigScreen.this.textureUpdatePending = true;
                     }
                 })
                 .setTooltip(Tooltip.create(Component.literal(String.format("%.0f%%",
@@ -107,7 +104,7 @@ public class PixelConfigScreen extends Screen {
                     @Override
                     protected void applyValue() {
                         clientConfig.fontBrightness.set(this.value);
-                        PixelConfigScreen.this.markedDirty = true;
+                        PixelConfigScreen.this.valueUpdatePending = true;
                     }
                 })
                 .setTooltip(Tooltip.create(Component.literal(String.format("%.0f%%",
@@ -116,6 +113,11 @@ public class PixelConfigScreen extends Screen {
 
     @Override
     public void extractRenderState(GuiGraphicsExtractor guiGraphics) {
+        if (this.textureUpdatePending) {
+            this.textureUpdatePending = false;
+            ColorChangingTextureManager.INSTANCE.onDarkeningSettingsChanged();
+        }
+
         super.extractRenderState(guiGraphics);
         this.extractLabels(guiGraphics);
     }
@@ -192,11 +194,13 @@ public class PixelConfigScreen extends Screen {
     }
 
     private void saveSettings() {
-        if (this.markedDirty) {
-            ClientConfig clientConfig = MindfulDarkness.CONFIG.get(ClientConfig.class);
-            clientConfig.darkeningAlgorithm.save();
-            clientConfig.textureDarkness.save();
-            clientConfig.fontBrightness.save();
+        if (!this.valueUpdatePending) {
+            return;
         }
+
+        ClientConfig clientConfig = MindfulDarkness.CONFIG.get(ClientConfig.class);
+        clientConfig.darkeningAlgorithm.save();
+        clientConfig.textureDarkness.save();
+        clientConfig.fontBrightness.save();
     }
 }

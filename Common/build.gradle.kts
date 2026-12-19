@@ -8,6 +8,6 @@ dependencies {
 
 multiloader {
     mixins {
-        clientMixin("Font\u0024PreparedTextBuilderMixin", "MultiPackResourceManagerMixin", "SpriteContentsMixin")
+        clientMixin("PreparedTextBuilderMixin", "SpriteContentsMixin", "TextureProvider2dMixin")
     }
 }

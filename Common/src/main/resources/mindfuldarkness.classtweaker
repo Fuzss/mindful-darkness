@@ -4,3 +4,9 @@ transitive-mutable  field   net/minecraft/client/gui/components/ImageButton spri
 accessible  field   net/minecraft/client/gui/components/AbstractSliderButton    dragging    Z
 extendable  method  net/minecraft/client/gui/components/AbstractSliderButton    setValueFromMouse   (Lnet/minecraft/client/input/MouseButtonEvent;)V
 accessible  field   net/minecraft/world/inventory/AbstractContainerMenu menuType    Lnet/minecraft/world/inventory/MenuType;
+accessible  field   net/minecraft/client/renderer/texture/SpriteContents    byMipLevel    [Lcom/mojang/blaze3d/platform/NativeImage;
+accessible  field   net/minecraft/client/renderer/texture/TextureAtlas  sprites   Ljava/util/List;
+accessible  field   net/minecraft/client/renderer/texture/TextureAtlas  animatedTexturesStates    Ljava/util/List;
+accessible  field   net/minecraft/client/renderer/texture/TextureAtlas  spriteUbos    Lcom/mojang/renderpearl/api/buffers/GpuBuffer;
+accessible  field   net/minecraft/client/renderer/texture/TextureAtlas  mipViews    [Lcom/mojang/renderpearl/api/textures/GpuTextureView;
+accessible  method  net/minecraft/client/renderer/texture/TextureAtlas  uploadAnimationFrames  ()V

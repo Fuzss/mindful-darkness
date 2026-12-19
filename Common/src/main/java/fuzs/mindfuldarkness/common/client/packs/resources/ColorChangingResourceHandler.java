@@ -2,20 +2,18 @@ package fuzs.mindfuldarkness.common.client.packs.resources;
 
 import com.mojang.blaze3d.platform.NativeImage;
 import fuzs.mindfuldarkness.common.MindfulDarkness;
-import fuzs.mindfuldarkness.common.client.handler.ColorChangedAssetsManager;
-import fuzs.mindfuldarkness.common.client.util.DarkeningAlgorithm;
-import fuzs.mindfuldarkness.common.client.util.RGBBrightnessUtil;
+import fuzs.mindfuldarkness.common.client.color.DarkeningAlgorithm;
+import fuzs.mindfuldarkness.common.client.color.RGBBrightnessUtil;
 import fuzs.mindfuldarkness.common.config.ClientConfig;
-import fuzs.puzzleslib.common.api.client.packs.v1.NativeImageHelper;
+import it.unimi.dsi.fastutil.ints.Int2IntMap;
 import net.minecraft.resources.Identifier;
-import net.minecraft.server.packs.resources.Resource;
 import org.apache.commons.lang3.StringUtils;
 import org.jspecify.annotations.Nullable;
 
-import java.io.ByteArrayInputStream;
-import java.io.IOException;
-import java.io.InputStream;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.ListIterator;
 import java.util.function.Function;
 
 public class ColorChangingResourceHandler {
@@ -30,68 +28,18 @@ public class ColorChangingResourceHandler {
     public static final String VALID_MINDFUL_DARKNESS_PATH = "^!?([a-z0-9_.-]+:)?([a-z0-9/_.-]+|(([a-z0-9/_.-]*/|)\\*(\\.\\w+)?))$";
     public static final ColorChangingResourceHandler INSTANCE = new ColorChangingResourceHandler();
 
-    @Nullable
     private List<String> normalizedDomains;
-    @Nullable
     private List<Function<String, Boolean>> validPaths;
 
     private ColorChangingResourceHandler() {
         // NO-OP
     }
 
-    public Optional<Resource> getResource(Identifier location, Optional<Resource> resource) {
-        if (resource.isPresent() && this.matchesPath(location)) {
-            ColorChangedAssetsManager.INSTANCE.add(location);
-            if (MindfulDarkness.CONFIG.get(ClientConfig.class).darkTheme.get()) {
-                double textureDarkness = MindfulDarkness.CONFIG.get(ClientConfig.class).textureDarkness.get();
-                DarkeningAlgorithm algorithm = MindfulDarkness.CONFIG.get(ClientConfig.class).darkeningAlgorithm.get();
-                ByteArrayInputStream inputStream = adjustImage(resource.get(), textureDarkness, algorithm);
-                Resource newResource = new ForwardingResource(resource.get(), () -> inputStream);
-                return Optional.of(newResource);
-            }
+    public boolean matchesPath(Identifier location) {
+        if (!MindfulDarkness.CONFIG.getHolder(ClientConfig.class).isAvailable()) {
+            return false;
         }
-        return Optional.empty();
-    }
 
-    private static ByteArrayInputStream adjustImage(Resource resource, double textureDarkness, DarkeningAlgorithm algorithm) {
-        try (InputStream open = resource.open(); NativeImage image = NativeImage.read(open)) {
-            processImage(image, textureDarkness, algorithm);
-            return new ByteArrayInputStream(NativeImageHelper.asByteArray(image));
-        } catch (IOException e) {
-            throw new RuntimeException(e);
-        }
-    }
-
-    public void processResource(Identifier identifier, NativeImage nativeImage) {
-        if (this.matchesPath(identifier)) {
-            ColorChangedAssetsManager.INSTANCE.add(identifier);
-            if (MindfulDarkness.CONFIG.get(ClientConfig.class).darkTheme.get()) {
-                double textureDarkness = MindfulDarkness.CONFIG.get(ClientConfig.class).textureDarkness.get();
-                DarkeningAlgorithm algorithm = MindfulDarkness.CONFIG.get(ClientConfig.class).darkeningAlgorithm.get();
-                processImage(nativeImage, textureDarkness, algorithm);
-            }
-        }
-    }
-
-    public static void processImage(NativeImage nativeImage, double textureDarkness, DarkeningAlgorithm algorithm) {
-        for (int x = 0; x < nativeImage.getWidth(); x++) {
-            for (int y = 0; y < nativeImage.getHeight(); y++) {
-                int pixel = nativeImage.getPixel(x, y);
-                int alpha = RGBBrightnessUtil.getA(pixel);
-                if (alpha != 0) {
-                    nativeImage.setPixel(x, y, algorithm.processPixel(pixel, textureDarkness) | alpha << 24);
-                }
-            }
-        }
-    }
-
-    public void clear() {
-        this.normalizedDomains = null;
-        this.validPaths = null;
-    }
-
-    private boolean matchesPath(Identifier location) {
-        if (!MindfulDarkness.CONFIG.getHolder(ClientConfig.class).isAvailable()) return false;
         return matchesPath(this.getNormalizedDomains(), this.getValidPaths(), location);
     }
 
@@ -101,6 +49,7 @@ public class ColorChangingResourceHandler {
             List<String> paths = MindfulDarkness.CONFIG.get(ClientConfig.class).paths;
             this.normalizedDomains = normalizedDomains = compileNormalizedDomains(paths);
         }
+
         return normalizedDomains;
     }
 
@@ -110,7 +59,45 @@ public class ColorChangingResourceHandler {
             List<String> paths = MindfulDarkness.CONFIG.get(ClientConfig.class).paths;
             this.validPaths = validPaths = compileValidPaths(paths);
         }
+
         return validPaths;
+    }
+
+    public void clear() {
+        this.normalizedDomains = null;
+        this.validPaths = null;
+    }
+
+    public static NativeImage copyImage(NativeImage image) {
+        NativeImage copy = new NativeImage(image.format(), image.getWidth(), image.getHeight(), false);
+        copy.copyFrom(image);
+        return copy;
+    }
+
+    public static NativeImage darkenImage(NativeImage lightImage, double textureDarkness, DarkeningAlgorithm algorithm) {
+        return darkenImage(lightImage, textureDarkness, algorithm, null);
+    }
+
+    public static NativeImage darkenImage(NativeImage lightImage, double textureDarkness, DarkeningAlgorithm algorithm, @Nullable Int2IntMap colorCache) {
+        return lightImage.mappedCopy((int pixel) -> {
+            int alpha = RGBBrightnessUtil.getA(pixel);
+            if (alpha == 0) {
+                return pixel;
+            }
+
+            if (colorCache == null) {
+                return algorithm.processPixel(pixel, textureDarkness) | alpha << 24;
+            }
+
+            int cached = colorCache.get(pixel);
+            if (cached != 0) {
+                return cached;
+            }
+
+            int darkened = algorithm.processPixel(pixel, textureDarkness) | alpha << 24;
+            colorCache.put(pixel, darkened);
+            return darkened;
+        });
     }
 
     private static List<String> compileNormalizedDomains(List<String> paths) {
@@ -118,8 +105,12 @@ public class ColorChangingResourceHandler {
         // This is supposed to provide a relatively cheap check for a location if it's even interesting to us,
         // so usually just something starting with 'textures/gui'.
         List<String> normalized = new ArrayList<>();
-        paths: for (String path : paths) {
-            if (path.startsWith("!")) continue;
+        paths:
+        for (String path : paths) {
+            if (path.startsWith("!")) {
+                continue;
+            }
+
             // remove namespace, we do this 'optimization' globally
             path = path.replaceAll(".+:", "");
             // remove file part, we only want to optimize for directories
@@ -127,12 +118,15 @@ public class ColorChangingResourceHandler {
             if (path.matches(".+/(.+\\.\\w+|\\*(\\.\\w+)?)")) {
                 path = path.substring(0, path.lastIndexOf("/"));
             }
+
             if (path.startsWith("/")) {
                 path = path.substring(1);
             }
+
             if (path.endsWith("/")) {
                 path = path.substring(0, path.length() - 1);
             }
+
             if (!path.isEmpty()) {
                 // disable this when wildcard is in root, shouldn't really happen though
                 if (path.matches("\\*(\\.\\w+)?")) return List.of("");
@@ -145,9 +139,11 @@ public class ColorChangingResourceHandler {
                         continue paths;
                     }
                 }
+
                 normalized.add(path);
             }
         }
+
         return normalized;
     }
 
@@ -166,6 +162,7 @@ public class ColorChangingResourceHandler {
             String filter = "^" + path + "$";
             pathFilters.add((String s) -> s.matches(filter) ? !inverse : null);
         }
+
         Collections.reverse(pathFilters);
         return pathFilters;
     }

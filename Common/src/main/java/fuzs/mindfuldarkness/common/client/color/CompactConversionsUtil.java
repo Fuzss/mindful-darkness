@@ -1,4 +1,4 @@
-package fuzs.mindfuldarkness.common.client.util;
+package fuzs.mindfuldarkness.common.client.color;
 
 import java.util.function.DoubleUnaryOperator;
 
