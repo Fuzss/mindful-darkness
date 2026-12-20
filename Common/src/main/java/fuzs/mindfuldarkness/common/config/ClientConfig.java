@@ -91,7 +91,7 @@ public class ClientConfig implements ConfigCore {
         this.darkTheme = builder.comment("Use a dark theme for the configuration screens.").define("dark_theme", false);
         this.textureDarkness = builder.comment("Percentage of original interface brightness to apply.")
                 .defineInRange("texture_darkness", 0.5, 0.0, 1.0);
-        this.fontBrightness = builder.comment("The minimum brightness value of font while dark mode is enabled.")
+        this.fontBrightness = builder.comment("The minimum HSV brightness value of font while dark mode is enabled.")
                 .defineInRange("font_brightness", 0.75, 0.0, 1.0);
         this.darkAlgorithm = builder.comment("Algorithm selector for darkening interface pixels.")
                 .defineEnum("darkening_algorithm", DarkAlgorithm.SATURATION_ADAPTIVE);
