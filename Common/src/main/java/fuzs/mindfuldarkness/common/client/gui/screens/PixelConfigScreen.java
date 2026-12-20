@@ -1,11 +1,11 @@
 package fuzs.mindfuldarkness.common.client.gui.screens;
 
 import fuzs.mindfuldarkness.common.MindfulDarkness;
+import fuzs.mindfuldarkness.common.client.color.DarkAlgorithm;
 import fuzs.mindfuldarkness.common.client.gui.components.FlatTextureButton;
 import fuzs.mindfuldarkness.common.client.gui.components.FlatTextureSliderButton;
-import fuzs.mindfuldarkness.common.client.renderer.texture.ColorChangingTextureManager;
 import fuzs.mindfuldarkness.common.client.handler.DaytimeSwitcherHandler;
-import fuzs.mindfuldarkness.common.client.color.DarkAlgorithm;
+import fuzs.mindfuldarkness.common.client.renderer.texture.ColorChangingTextureManager;
 import fuzs.mindfuldarkness.common.config.ClientConfig;
 import fuzs.puzzleslib.common.api.util.v1.CommonHelper;
 import net.minecraft.client.gui.Font;
@@ -28,6 +28,7 @@ public class PixelConfigScreen extends Screen {
             "screen.daytime_switcher.interface_darkness");
     public static final Component FONT_BRIGHTNESS_COMPONENT = Component.translatable(
             "screen.daytime_switcher.front_brightness");
+    private static final int DECIMAL_PLACES = 2;
 
     private final Screen lastScreen;
     protected int imageWidth = 176;
@@ -82,7 +83,7 @@ public class PixelConfigScreen extends Screen {
 
                     @Override
                     protected void applyValue() {
-                        clientConfig.textureDarkness.set(this.value);
+                        clientConfig.textureDarkness.set(round(this.value, DECIMAL_PLACES));
                         PixelConfigScreen.this.valueUpdatePending = true;
                         PixelConfigScreen.this.textureUpdatePending = true;
                     }
@@ -103,7 +104,7 @@ public class PixelConfigScreen extends Screen {
 
                     @Override
                     protected void applyValue() {
-                        clientConfig.fontBrightness.set(this.value);
+                        clientConfig.fontBrightness.set(round(this.value, DECIMAL_PLACES));
                         PixelConfigScreen.this.valueUpdatePending = true;
                     }
                 })
@@ -199,8 +200,15 @@ public class PixelConfigScreen extends Screen {
         }
 
         ClientConfig clientConfig = MindfulDarkness.CONFIG.get(ClientConfig.class);
+        clientConfig.textureDarkness.set(round(clientConfig.textureDarkness.get(), DECIMAL_PLACES));
+        clientConfig.fontBrightness.set(round(clientConfig.fontBrightness.get(), DECIMAL_PLACES));
         clientConfig.darkAlgorithm.save();
         clientConfig.textureDarkness.save();
         clientConfig.fontBrightness.save();
+    }
+
+    private static double round(double value, int decimalPlaces) {
+        double multiplier = Math.pow(10.0, decimalPlaces);
+        return Math.round(value * multiplier) / multiplier;
     }
 }
