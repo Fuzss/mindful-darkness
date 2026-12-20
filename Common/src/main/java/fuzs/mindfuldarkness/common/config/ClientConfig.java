@@ -17,15 +17,23 @@ import org.jspecify.annotations.Nullable;
 import java.util.*;
 
 public class ClientConfig implements ConfigCore {
-    @Config(description = "Do not add the dark mode toggle buttons to the top of every menu.")
+    private static final String CATEGORY_SWITCHER = "quick_switcher";
+    private static final String CATEGORY_DARKENING = "darkening";
+    private static final String CATEGORY_DEBUG = "debugging";
+
+    @Config(category = CATEGORY_SWITCHER,
+            description = "Do not add the dark mode toggle buttons to the top of every menu.")
     public boolean hideInGameSwitcher = false;
-    @Config(description = "Print menu type to game chat whenever a new menu screen is opened. Intended for finding menu types to be added to \"menu_blacklist\".")
+    @Config(category = CATEGORY_DEBUG,
+            description = "Print menu type to game chat whenever a new menu screen is opened. Intended for finding menu types to be added to \"menus_never_with_switcher\".")
     public boolean debugContainerTypes = false;
-    @Config(description = "Print screen identifier to game chat or log file whenever a new screen is opened. Intended for finding screens to be added to \"font_color_blacklist\".")
+    @Config(category = CATEGORY_DEBUG,
+            description = "Print screen identifier to game chat or log file whenever a new screen is opened. Intended for finding screens to be added to \"screens_never_with_font_color_changes\".")
     public boolean debugAllScreens = false;
-    @Config(description = "Screens to add a dark mode toggle button to, so that toggling is possible outside of inventory menus.")
+    @Config(category = CATEGORY_SWITCHER,
+            description = "Screens to add a dark mode toggle button to, so that toggling is possible outside of inventory menus.")
     public DaytimeScreen darkModeToggleScreens = DaytimeScreen.BOTH;
-    @Config(name = "paths", description = {
+    @Config(category = CATEGORY_DARKENING, name = "dark_textures", description = {
             "Specifies gui paths and resources to darken.",
             "End a directory path using '/' to include every file without nested directories.",
             "End a directory path using '/*' to include every file including nested directories.",
@@ -60,12 +68,14 @@ public class ClientConfig implements ConfigCore {
             "quark:textures/misc/backpack_gui.png",
             "quark:textures/misc/matrix_enchanting.png",
             "quark:textures/misc/shulker_widget.png"));
-    @Config(name = "menu_blacklist",
-            description = "Exclude certain menus from showing the dark mode switcher. Useful when the box intersects other screen elements.")
-    List<String> menuBlacklistRaw = new ArrayList<>();
-    @Config(name = "font_color_blacklist",
-            description = "Exclude certain screens from being affected by any text color alterations.")
-    List<String> fontColorBlacklistRaw = new ArrayList<>(Arrays.asList("chat_screen.title",
+    @Config(category = CATEGORY_SWITCHER,
+            name = "menus_without_switcher",
+            description = "Menus that may never show the dark mode switcher. Useful when the box intersects other screen elements.")
+    List<String> menusWithoutSwitcherRaw = new ArrayList<>();
+    @Config(category = CATEGORY_DARKENING,
+            name = "fixed_font_color_screens",
+            description = "Screens that may never have their font color altered.")
+    List<String> fixedFontColorScreensRaw = new ArrayList<>(Arrays.asList("chat_screen.title",
             "sign.edit",
             "hanging_sign.edit",
             "book.edit.title",
@@ -76,8 +86,8 @@ public class ClientConfig implements ConfigCore {
     public ModConfigSpec.DoubleValue fontBrightness;
     public ModConfigSpec.EnumValue<DarkAlgorithm> darkAlgorithm;
     public List<String> paths;
-    public ConfigDataSet<MenuType<?>> menuBlacklist;
-    public Set<String> fontColorBlacklist;
+    public ConfigDataSet<MenuType<?>> menusWithoutSwitcher;
+    public Set<String> fixedFontColorScreens;
 
     @Nullable
     private Boolean lastDarkTheme;
@@ -111,8 +121,8 @@ public class ClientConfig implements ConfigCore {
             // just adding paths without this prefix works as well though
             return s.replaceFirst("textures/gui/sprites/", "");
         }).toList();
-        this.menuBlacklist = ConfigDataSet.from(Registries.MENU, this.menuBlacklistRaw);
-        this.fontColorBlacklist = ImmutableSet.copyOf(this.fontColorBlacklistRaw);
+        this.menusWithoutSwitcher = ConfigDataSet.from(Registries.MENU, this.menusWithoutSwitcherRaw);
+        this.fixedFontColorScreens = ImmutableSet.copyOf(this.fixedFontColorScreensRaw);
         ColorChangingResourceHandler.INSTANCE.clear();
         boolean refreshDarkVariants;
         boolean applyTheme;

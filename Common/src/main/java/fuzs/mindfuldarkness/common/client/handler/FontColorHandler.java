@@ -27,7 +27,7 @@ public class FontColorHandler {
 
         String id = getScreenId(screen);
         renderInDarkness =
-                id == null || !MindfulDarkness.CONFIG.get(ClientConfig.class).fontColorBlacklist.contains(id);
+                id == null || !MindfulDarkness.CONFIG.get(ClientConfig.class).fixedFontColorScreens.contains(id);
     }
 
     public static void onAfterExtract(Screen screen, GuiGraphicsExtractor guiGraphics) {

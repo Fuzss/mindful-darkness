@@ -123,7 +123,7 @@ public class DaytimeSwitcherHandler {
         if (containerScreen.height >= containerScreen.imageHeight + 2 * 24) {
             if (containerScreen instanceof CreativeModeInventoryScreen) return false;
             MenuType<?> menuType = containerScreen.getMenu().menuType;
-            return menuType == null || !MindfulDarkness.CONFIG.get(ClientConfig.class).menuBlacklist.contains(menuType);
+            return menuType == null || !MindfulDarkness.CONFIG.get(ClientConfig.class).menusWithoutSwitcher.contains(menuType);
         }
         return false;
     }
