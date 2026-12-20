@@ -5,7 +5,7 @@ import fuzs.mindfuldarkness.common.client.gui.components.FlatTextureButton;
 import fuzs.mindfuldarkness.common.client.gui.components.FlatTextureSliderButton;
 import fuzs.mindfuldarkness.common.client.renderer.texture.ColorChangingTextureManager;
 import fuzs.mindfuldarkness.common.client.handler.DaytimeSwitcherHandler;
-import fuzs.mindfuldarkness.common.client.color.DarkeningAlgorithm;
+import fuzs.mindfuldarkness.common.client.color.DarkAlgorithm;
 import fuzs.mindfuldarkness.common.config.ClientConfig;
 import fuzs.puzzleslib.common.api.util.v1.CommonHelper;
 import net.minecraft.client.gui.Font;
@@ -57,14 +57,14 @@ public class PixelConfigScreen extends Screen {
                 this.topPos + 32,
                 150,
                 20,
-                clientConfig.darkeningAlgorithm.get().getComponent(),
+                clientConfig.darkAlgorithm.get().getComponent(),
                 (Button button) -> {
-                    int length = DarkeningAlgorithm.values().length;
-                    DarkeningAlgorithm darkeningAlgorithm = DarkeningAlgorithm.values()[
-                            ((clientConfig.darkeningAlgorithm.get().ordinal() + (CommonHelper.hasShiftDown() ? -1 : 1))
+                    int length = DarkAlgorithm.values().length;
+                    DarkAlgorithm darkAlgorithm = DarkAlgorithm.values()[
+                            ((clientConfig.darkAlgorithm.get().ordinal() + (CommonHelper.hasShiftDown() ? -1 : 1))
                                     % length + length) % length];
-                    clientConfig.darkeningAlgorithm.set(darkeningAlgorithm);
-                    button.setMessage(darkeningAlgorithm.getComponent());
+                    clientConfig.darkAlgorithm.set(darkAlgorithm);
+                    button.setMessage(darkAlgorithm.getComponent());
                     this.valueUpdatePending = true;
                     this.textureUpdatePending = true;
                 }));
@@ -199,7 +199,7 @@ public class PixelConfigScreen extends Screen {
         }
 
         ClientConfig clientConfig = MindfulDarkness.CONFIG.get(ClientConfig.class);
-        clientConfig.darkeningAlgorithm.save();
+        clientConfig.darkAlgorithm.save();
         clientConfig.textureDarkness.save();
         clientConfig.fontBrightness.save();
     }

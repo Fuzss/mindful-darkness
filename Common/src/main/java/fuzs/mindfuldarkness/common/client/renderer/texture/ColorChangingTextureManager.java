@@ -4,7 +4,7 @@ import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.renderpearl.api.textures.GpuTexture;
 import fuzs.mindfuldarkness.common.MindfulDarkness;
-import fuzs.mindfuldarkness.common.client.color.DarkeningAlgorithm;
+import fuzs.mindfuldarkness.common.client.color.DarkAlgorithm;
 import fuzs.mindfuldarkness.common.client.packs.resources.ColorChangingResourceHandler;
 import fuzs.mindfuldarkness.common.config.ClientConfig;
 import it.unimi.dsi.fastutil.ints.Int2IntMap;
@@ -61,8 +61,8 @@ public class ColorChangingTextureManager implements ResourceManagerReloadListene
 
         NativeImage light = content.image();
         double textureDarkness = MindfulDarkness.CONFIG.get(ClientConfig.class).textureDarkness.get();
-        DarkeningAlgorithm darkeningAlgorithm = MindfulDarkness.CONFIG.get(ClientConfig.class).darkeningAlgorithm.get();
-        NativeImage dark = ColorChangingResourceHandler.darkenImage(light, textureDarkness, darkeningAlgorithm);
+        DarkAlgorithm darkAlgorithm = MindfulDarkness.CONFIG.get(ClientConfig.class).darkAlgorithm.get();
+        NativeImage dark = ColorChangingResourceHandler.darkenImage(light, textureDarkness, darkAlgorithm);
         StandaloneVariant variant = new StandaloneVariant(light, dark);
         StandaloneVariant old = this.standaloneVariants.put(identifier, variant);
         if (old != null) {
@@ -88,10 +88,9 @@ public class ColorChangingTextureManager implements ResourceManagerReloadListene
         }
 
         double textureDarkness = MindfulDarkness.CONFIG.get(ClientConfig.class).textureDarkness.get();
-        DarkeningAlgorithm darkeningAlgorithm = MindfulDarkness.CONFIG.get(ClientConfig.class).darkeningAlgorithm.get();
+        DarkAlgorithm darkAlgorithm = MindfulDarkness.CONFIG.get(ClientConfig.class).darkAlgorithm.get();
         NativeImage darkImage = ColorChangingResourceHandler.darkenImage(lightImage,
-                textureDarkness,
-                darkeningAlgorithm);
+                textureDarkness, darkAlgorithm);
         this.spriteVariants.put(contents, new SpriteVariant(lightImage, darkImage));
     }
 
@@ -157,14 +156,13 @@ public class ColorChangingTextureManager implements ResourceManagerReloadListene
 
     private synchronized void refreshDarkVariantsNow() {
         double textureDarkness = MindfulDarkness.CONFIG.get(ClientConfig.class).textureDarkness.get();
-        DarkeningAlgorithm darkeningAlgorithm = MindfulDarkness.CONFIG.get(ClientConfig.class).darkeningAlgorithm.get();
+        DarkAlgorithm darkAlgorithm = MindfulDarkness.CONFIG.get(ClientConfig.class).darkAlgorithm.get();
         // Share one pixel-to-darkened-colour cache across every texture in this refresh.
         Int2IntMap colorCache = new Int2IntOpenHashMap();
 
         for (StandaloneVariant variant : this.standaloneVariants.values()) {
             NativeImage dark = ColorChangingResourceHandler.darkenImage(variant.light,
-                    textureDarkness,
-                    darkeningAlgorithm,
+                    textureDarkness, darkAlgorithm,
                     colorCache);
             NativeImage oldDark = variant.dark;
             variant.dark = dark;
@@ -175,8 +173,7 @@ public class ColorChangingTextureManager implements ResourceManagerReloadListene
             SpriteContents contents = entry.getKey();
             SpriteVariant variant = entry.getValue();
             NativeImage darkImage = ColorChangingResourceHandler.darkenImage(variant.lightSource,
-                    textureDarkness,
-                    darkeningAlgorithm,
+                    textureDarkness, darkAlgorithm,
                     colorCache);
             NativeImage[] oldDarkMipLevels = variant.darkMipLevels;
             // If dark mips were active, keep byMipLevel on the replacement chain before closing the old images.

@@ -2,11 +2,11 @@ package fuzs.mindfuldarkness.common.client.packs.resources;
 
 import com.mojang.blaze3d.platform.NativeImage;
 import fuzs.mindfuldarkness.common.MindfulDarkness;
-import fuzs.mindfuldarkness.common.client.color.DarkeningAlgorithm;
-import fuzs.mindfuldarkness.common.client.color.RGBBrightnessUtil;
+import fuzs.mindfuldarkness.common.client.color.DarkAlgorithm;
 import fuzs.mindfuldarkness.common.config.ClientConfig;
 import it.unimi.dsi.fastutil.ints.Int2IntMap;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.ARGB;
 import org.apache.commons.lang3.StringUtils;
 import org.jspecify.annotations.Nullable;
 
@@ -74,13 +74,13 @@ public class ColorChangingResourceHandler {
         return copy;
     }
 
-    public static NativeImage darkenImage(NativeImage lightImage, double textureDarkness, DarkeningAlgorithm algorithm) {
+    public static NativeImage darkenImage(NativeImage lightImage, double textureDarkness, DarkAlgorithm algorithm) {
         return darkenImage(lightImage, textureDarkness, algorithm, null);
     }
 
-    public static NativeImage darkenImage(NativeImage lightImage, double textureDarkness, DarkeningAlgorithm algorithm, @Nullable Int2IntMap colorCache) {
+    public static NativeImage darkenImage(NativeImage lightImage, double textureDarkness, DarkAlgorithm algorithm, @Nullable Int2IntMap colorCache) {
         return lightImage.mappedCopy((int pixel) -> {
-            int alpha = RGBBrightnessUtil.getA(pixel);
+            int alpha = ARGB.alpha(pixel);
             if (alpha == 0) {
                 return pixel;
             }

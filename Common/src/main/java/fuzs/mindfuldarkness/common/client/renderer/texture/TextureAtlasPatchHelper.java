@@ -9,6 +9,7 @@ import com.mojang.renderpearl.api.textures.FilterMode;
 import com.mojang.renderpearl.api.textures.GpuSampler;
 import com.mojang.renderpearl.api.textures.GpuTexture;
 import com.mojang.renderpearl.api.textures.GpuTextureView;
+import fuzs.mindfuldarkness.common.MindfulDarkness;
 import net.minecraft.client.renderer.RenderPassLayouts;
 import net.minecraft.client.renderer.pipeline.RenderPipelines;
 import net.minecraft.client.renderer.texture.SpriteContents;
@@ -73,10 +74,12 @@ public final class TextureAtlasPatchHelper {
                 scratchViews.add(views);
             }
 
-            try (GpuBuffer spriteUbos = device.createBuffer(() -> "Mindful Darkness sprite UBOs", 128, buffer)) {
+            try (GpuBuffer spriteUbos = device.createBuffer(() -> MindfulDarkness.MOD_NAME + " sprite UBOs",
+                    128,
+                    buffer)) {
                 for (int level = 0; level < mipLevels; level++) {
                     try (RenderPass renderPass = device.createCommandEncoder()
-                            .createRenderPass(() -> "Mindful Darkness patch " + atlas.location(),
+                            .createRenderPass(() -> MindfulDarkness.MOD_NAME + " patch " + atlas.location(),
                                     RenderPassLayouts.COLOR_ONLY,
                                     atlas.mipViews[level])) {
                         RenderSystem.bindDefaultUniforms(renderPass);
